@@ -122,10 +122,10 @@ def load():
 	data = DotaFiles.neutral_items.read()["neutral_items"]["neutral_tiers"]
 	item_tier_map = {}
 	for tier in data:
-		for name in data[tier]["items"]:
+		for name in data[tier].get("items", []):
 			if name not in item_tier_map:
 				item_tier_map[name] = tier
-		for name in data[tier]["enhancements"]:
+		for name in data[tier].get("enhancements", []):
 			if name not in item_tier_map:
 				item_tier_map[name] = tier
 	for item in session.query(Item):
