@@ -98,3 +98,5 @@ config.json
 temp.py
 
 VpkExtractor/packages
+
+_temp/

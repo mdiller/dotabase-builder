@@ -121,13 +121,19 @@ def load():
 	print("- adding neutral item data")
 	data = DotaFiles.neutral_items.read()["neutral_items"]["neutral_tiers"]
 	item_tier_map = {}
-	for tier in data:
-		for name in data[tier].get("items", []):
-			if name not in item_tier_map:
-				item_tier_map[name] = tier
-		for name in data[tier].get("enhancements", []):
-			if name not in item_tier_map:
-				item_tier_map[name] = tier
+	for tier, tier_data in data.items():
+		# 7.42+ layout: items are in item_pools -> pool_x -> items, enhancements are grouped by attribute
+		for pool in tier_data.get("item_pools", {}).values():
+			for name in pool.get("items", {}):
+				item_tier_map.setdefault(name, tier)
+		for group in tier_data.get("enhancements", {}).values():
+			for name in group:
+				item_tier_map.setdefault(name, tier)
+		# legacy flat layout
+		for name in tier_data.get("items", []):
+			item_tier_map.setdefault(name, tier)
+	if not item_tier_map:
+		raise ValueError("No neutral items found in neutral_items.txt, the file format has probably changed")
 	for item in session.query(Item):
 		if item.name in item_tier_map:
 			item.neutral_tier = item_tier_map[item.name]
